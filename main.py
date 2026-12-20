@@ -57,6 +57,12 @@ def main():
     os.makedirs(os.path.dirname(DST), exist_ok=True)
     shutil.copyfile(SRC, DST)
     os.chmod(DST, 0o644)
+    # Read the copy back: the judge must receive exactly the gated bytes,
+    # never a short write on a full or odd filesystem.
+    with open(DST, "rb") as fh:
+        written = fh.read()
+    if written != data:
+        sys.exit(f"{DST} does not match entry.jpg after copying")
     print(f"wrote {DST}: {len(data)} bytes, {WANT}x{WANT} JPEG")
 
 
